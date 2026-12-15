@@ -1,0 +1,14 @@
+.idea/
+.vscode/
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*.p12
+*.tmp
+*.swp
+*~
+.DS_Store
+Thumbs.db
