@@ -12,3 +12,11 @@ secrets/
 *~
 .DS_Store
 Thumbs.db
+
+# YARKAYA PRICE local data and build (do not publish generated rates)
+apps/price/src/generated/
+apps/price/.local/
+apps/price/node_modules/
+apps/price/dist/
+__pycache__/
+*.pyc

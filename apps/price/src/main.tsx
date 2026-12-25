@@ -1,0 +1,54 @@
+import React, {useState} from "react";
+import {createRoot} from "react-dom/client";
+import {calculate,manual,orderTotal,type Dataset,type Input,type Group,type ManualInput,type Result,type Selectors} from "./engine.ts";
+import source from "./generated/price.json";
+import "./styles.css";
+const data=source as Dataset;
+const emptyGroup=():Group=>({width:"",height:"",count:"1"});
+const start=():Input=>({selectors:{...data.defaults},groups:[emptyGroup()]});
+const startManual=():ManualInput=>({name:"",cost:"",reason:""});
+const cash=(value:string)=>{const [a,b]=value.split(".");return a.replace(/\B(?=(\d{3})+(?!\d))/g," ")+(b?","+b:"")+" ₽"};
+const names:Record<keyof Selectors,string>={face:"Лицевая поверхность",side:"Цвет / материал борта",font:"Шрифт",mount:"Крепление",led:"Диоды"};
+const stateLabel={calculated:"Рассчитано",manual:"Ручная оценка",invalid:"Проверьте данные",missing_rate:"Нет ставки",pending:"Нужна индивидуальная оценка"};
+function Field({label,value,change,placeholder,inputMode="decimal"}:{label:string;value:string;change:(v:string)=>void;placeholder?:string;inputMode?:"decimal"|"numeric"|"text"}){
+ return <label>{label}<input value={value} onChange={e=>change(e.target.value)} placeholder={placeholder} inputMode={inputMode}/></label>
+}
+function GroupEditor({g,change,remove,num}:{g:Group;change:(g:Group)=>void;remove?:()=>void;num?:number}){
+ return <div className="group"><div className="group-heading">{num!==undefined?<strong>Группа {num}</strong>:<strong>Размер логотипа</strong>}{remove&&<button className="ghost remove" type="button" onClick={remove} aria-label={`Удалить группу ${num}`}>Удалить</button>}</div><div className="grid3"><Field label="Ширина, см" value={g.width} change={width=>change({...g,width})} placeholder="35"/><Field label="Высота, см" value={g.height} change={height=>change({...g,height})} placeholder="25"/><Field label="Количество, шт." value={g.count} change={count=>change({...g,count})} inputMode="numeric"/></div></div>
+}
+function Breakdown({r}:{r:Result}){
+ return <div className="breakdown"><div className={"status "+r.state}>{stateLabel[r.state]}</div>
+ {r.error&&<p role="alert" className="error">{r.error}</p>}
+ {r.total!==undefined&&<><div className="money-label">Себестоимость позиции</div><div className="total" data-testid="line-total">{cash(r.total)}</div><div className="summary-line"><span>Сырой итог</span><b>{cash(r.raw!)}</b></div><div className="summary-line"><span>Корректировка минимума</span><b>{cash(r.adjustment!)}</b></div>{r.state==="calculated"&&<p className="hint">Блок питания включён в минимум; отдельная доплата не начисляется. Округление только итога позиции.</p>}</>}
+ {r.branch!==undefined&&<div className="hint">Ветка: {r.branch} поверхност{r.branch===1?"ь":"и"} Oracal · Прайс!Y27</div>}
+ {r.components.length>0&&<details className="trace" open><summary>Расчётный след</summary>{r.components.map((c,i)=><div className="component" key={i}><div className="summary-line"><strong>{c.label}</strong><b>{cash(c.amount)}</b></div><p>{c.expression}</p>{c.refs.length>0&&<small>{c.refs.map(ref=>`${ref.sheet}!${ref.cell}`).join(" · ")}</small>}</div>)}</details>}
+ </div>
+}
+function App(){
+ const [query,setQuery]=useState("");const [mode,setMode]=useState<"auto"|"manual">("auto");
+ const [input,setInput]=useState<Input>(start);const [man,setMan]=useState<ManualInput>(startManual);const [rows,setRows]=useState<Result[]>([]);const [editing,setEditing]=useState<number|null>(null);
+ const r=mode==="auto"?calculate(data,input):manual(data,man);
+ const backing=data.backings.find(x=>x.id===input.backing?.id);
+ const valid=r.total!==undefined&&(r.state==="calculated"||r.state==="manual");
+ const total=orderTotal(rows);
+ const reset=()=>{setInput(start());setMan(startManual());setEditing(null)};
+ const save=()=>{if(!valid)return;setRows(old=>editing===null?[...old,r]:old.map((x,i)=>i===editing?r:x));reset()};
+ const edit=(i:number)=>{const x=rows[i];setEditing(i);if(x.state==="manual"){setMode("manual");setMan(x.input as ManualInput)}else{setMode("auto");setInput(x.input as Input)}};
+ const updateSelector=(field:keyof Selectors,value:string)=>setInput(prev=>({...prev,selectors:{...prev.selectors,[field]:value},...(field==="mount"?{backing:value==="L4"?{id:"",width:"",height:""}:undefined}:{})}));
+ return <><header><div className="brand"><span className="mark">Y</span><div><strong>YARKAYA <em>PRICE</em></strong><small>Калькулятор себестоимости</small></div></div><div className="local">● Локальный пилот · 01</div></header>
+ <main><div className="page-title"><div><p className="eyebrow">Рабочее пространство</p><h1>Новый расчёт</h1><p>Соберите позиции и проверьте себестоимость до коммерческого расчёта.</p></div><button className="secondary" onClick={()=>{if(window.confirm("Сбросить текущий расчёт и все позиции?")){reset();setRows([])}}}>Сбросить расчёт</button></div>
+ <div className="layout"><aside className="catalog panel"><h2>Каталог</h2><input aria-label="Поиск продукции" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Поиск продукции…"/>
+ {data.product.toLowerCase().includes(query.toLowerCase())&&<button className={"catalog-item "+(mode==="auto"?"selected":"")} onClick={()=>{setMode("auto");reset()}}><span className="product-icon">Aa</span><span>{data.product}<small>Автоматический расчёт · Y27</small></span></button>}
+ <button className={"catalog-item "+(mode==="manual"?"selected":"")} onClick={()=>{setMode("manual");reset()}}><span className="product-icon gray">+</span><span>Ручная позиция<small>Индивидуальная оценка</small></span></button>
+ <div className="other"><h3>В следующих этапах</h3>{["Другие виды букв","Короба и панели","Неон и навигация","Монтаж и доставка"].filter(x=>x.toLowerCase().includes(query.toLowerCase())).map(x=><div key={x}>{x}<small>Не реализовано</small></div>)}</div><div className="catalog-bottom">Источник: SRC-003<br/>Версия {data.version.slice(0,12)}…</div></aside>
+ <section className="panel editor"><h2>{mode==="auto"?data.product:"Ручная позиция"}</h2>{editing!==null&&<p className="editing">Редактирование позиции {editing+1}</p>}
+ {mode==="auto"?<><p className="subtitle">Типовой расчёт · 8–130 см · логотип до 90 см</p><div className="section"><h3>Технологические параметры</h3><div className="grid2">{(Object.keys(names) as (keyof Selectors)[]).map(field=><label key={field}>{names[field]}<select value={input.selectors[field]} onChange={e=>updateSelector(field,e.target.value)}>{data.options[field].map(opt=><option key={opt.id} value={opt.id}>{opt.label}</option>)}</select></label>)}</div>
+ <label className="check"><input type="checkbox" checked={!!input.specialWork} onChange={e=>setInput({...input,specialWork:e.target.checked})}/> Сложный каркас или нестенный монтаж</label><details className="description"><summary>Конструкция по прайсу</summary><ul>{data.description.map(t=><li key={t}>{t}</li>)}</ul></details><details className="warnings"><summary>Технологические предупреждения</summary>{data.warning.map(w=><p key={w}>{w}</p>)}<p>Учебная ссылка пока не утверждена.</p></details></div>
+ <div className="section"><div className="section-title"><h3>Размерные группы</h3><button className="secondary small" onClick={()=>setInput({...input,groups:[...input.groups,emptyGroup()]})}>+ Группа</button></div><p className="hint">Расчёт ведётся по большей стороне каждой буквы. Размеры не округляются.</p>{input.groups.map((g,i)=><GroupEditor key={i} g={g} num={i+1} change={v=>setInput({...input,groups:input.groups.map((x,j)=>j===i?v:x)})} remove={()=>setInput({...input,groups:input.groups.filter((_,j)=>i!==j)})}/>)}</div>
+ <div className="section"><label className="check"><input type="checkbox" checked={!!input.logo} onChange={e=>setInput({...input,logo:e.target.checked?{...emptyGroup(),custom:false}:undefined})}/> Добавить логотип</label>{input.logo&&<><GroupEditor g={input.logo} change={g=>setInput({...input,logo:{...g,custom:input.logo!.custom}})}/><label className="check"><input type="checkbox" checked={input.logo.custom} onChange={e=>setInput({...input,logo:{...input.logo!,custom:e.target.checked}})}/> Нестандартный логотип</label></>}</div>
+ {input.selectors.mount==="L4"&&<div className="section"><h3>Подложка</h3><label>Тип подложки<select value={input.backing?.id??""} onChange={e=>setInput({...input,backing:{...input.backing!,id:e.target.value}})}><option value="">Выберите тип</option>{data.backings.map(x=><option key={x.id} value={x.id}>{x.label}</option>)}</select></label><div className="grid2"><Field label="Ширина, м" value={input.backing?.width??""} change={width=>setInput({...input,backing:{...input.backing!,width}})}/><Field label="Высота, м" value={input.backing?.height??""} change={height=>setInput({...input,backing:{...input.backing!,height}})}/></div>{backing&&<p className="hint">{backing.warning}</p>}<p className="hint">Минимальная расчётная площадь: 1 м².</p></div>}</>:<div className="section"><Field label="Наименование" value={man.name} change={name=>setMan({...man,name})} inputMode="text"/><Field label="Себестоимость, ₽" value={man.cost} change={cost=>setMan({...man,cost})}/><label>Основание оценки<textarea value={man.reason} onChange={e=>setMan({...man,reason:e.target.value})} placeholder="Например, подтверждённый расчёт технолога"/></label><p className="hint">Минимум Y27 не применяется к отдельным ручным работам.</p></div>}
+ <div className="editor-footer"><button className="secondary" onClick={()=>{if(window.confirm("Сбросить параметры позиции?"))reset()}}>Сбросить позицию</button><button className="primary" disabled={!valid} onClick={save}>{editing===null?"Добавить позицию":"Сохранить изменения"}</button></div></section>
+ <aside className="right"><section className="panel result"><h2>Текущая позиция</h2><Breakdown r={r}/></section><section className="panel order"><h2>Позиции расчёта <span className="count">{rows.length}</span></h2>{rows.length===0?<p className="hint empty">Пока нет позиций. Укажите параметры и добавьте рассчитанную позицию.</p>:rows.map((row,i)=><div className="order-item" key={i}><div className="summary-line"><b>{i+1}. {row.state==="manual"?(row.input as ManualInput).name:data.product}</b><strong>{cash(row.total!)}</strong></div><div className="actions"><button className="ghost" onClick={()=>edit(i)}>Изменить</button><button className="ghost" onClick={()=>{setRows(rows.filter((_,j)=>j!==i));reset()}}>Удалить</button></div></div>)}<div className="order-total"><span>Итого добавленных позиций</span><strong data-testid="order-total">{total===null?"—":cash(total)}</strong></div><p className="hint">Только добавленные позиции. Без продажных цен, НДС и согласований.</p></section></aside></div>
+ </main><footer>Данные не сохраняются и не отправляются наружу. Не вводите реальные заказы в пилот.</footer></>
+}
+createRoot(document.getElementById("root")!).render(<App/>);
