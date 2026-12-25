@@ -21,7 +21,7 @@ export function display(a:Dec):string {
   return (negative?"-":"")+(a.s?digits.slice(0,-a.s)+"."+digits.slice(-a.s):digits);
 }
 export function roundRub(a:Dec):string { if(a.n<0n)throw new Error("Отрицательный итог");const q=pow(a.s);return ((a.n*2n+q)/(q*2n)).toString(); }
-export interface Ref { sheet:string;cell:string;unit:string;formula:string|null;version:string;verification:string;value:string }
+export interface Ref { sheet:string;cell:string;unit:string;formula:string|null;version:string;verification:string;value:string;decision?:string }
 export interface Option { id:string;label:string;source:Ref;rate:Ref|null }
 export type Selectors = Record<"face"|"side"|"font"|"mount"|"led",string>;
 export interface Dataset {version:string;formulaVersion:string;product:string;description:string[];warning:string[];defaults:Selectors;options:Record<keyof Selectors,Option[]>;bands:{base:Ref;multiplier:string;formula:Ref}[][];backings:{id:string;label:string;rate:Ref;warning:string}[];minimum:Ref;y27:Ref;pvcMapping:{label:string;key:string;rate:Ref}}
@@ -46,7 +46,7 @@ export function calculate(data:Dataset,input:Input):Result {
     if(mount.id==="L6")throw new CalcError("invalid","Шпильки этого типа предназначены только для нержавейки; Y27 — алюминиевый борт");
     if(/фотопечать|покраска RAL/i.test(face.label))throw new CalcError("pending","Доплата за выбранную отделку не подтверждена в модели Y27. Нужна ручная оценка.");
     const branch=Number(/oracal/i.test(face.label))+Number(/oracal/i.test(side.label));result.branch=branch;
-    if(input.specialWork)throw new CalcError("pending","Сложный каркас или нестенный монтаж: требуется технолог и отдельная ручная оценка.");
+    if(input.specialWork)throw new CalcError("pending","Нестандартное крепление или сложный каркас: требуется технолог и индивидуальный расчёт.");
     if(!input.groups.length&&!input.logo)throw new CalcError("invalid","Добавьте хотя бы одну группу или логотип");
     const rateVal=(x:Ref|null)=>{if(!x)throw new CalcError("missing_rate","Отсутствует ставка");try{return d(x.value)}catch{throw new CalcError("missing_rate","Нечисловая ставка "+x.cell)}};
     let raw=d("0");
@@ -68,7 +68,7 @@ export function calculate(data:Dataset,input:Input):Result {
       if(mount.id!=="L4")throw new CalcError("invalid","Для подложки выберите тип крепления «Подложка»");
       const x=data.backings.find(v=>v.id===input.backing!.id);if(!x)throw new CalcError("missing_rate","Нет ставки подложки");
       const area=max(d("1"),mul(positive(input.backing.width,"Ширина подложки, м"),positive(input.backing.height,"Высота подложки, м")));
-      const rate=rateVal(x.rate);append("Подложка",mul(area,rate),`${display(area)} м² × ${display(rate)} ₽/м²`,[x.rate]);
+      const rate=rateVal(x.rate);append("Подложка: "+x.label,mul(area,rate),`${display(area)} м² × ${display(rate)} ₽/м²`,[x.rate]);
     }
     const minimum=rateVal(data.minimum),total=max(raw,minimum),adjustment=sub(total,raw);
     result.raw=display(raw);result.adjustment=display(adjustment);result.total=roundRub(total);

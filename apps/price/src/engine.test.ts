@@ -50,3 +50,19 @@ test("PVC link preserved, same factor and version",()=>{
  assert.equal(data.pvcMapping.rate.value,v.rate!.value);
  assert.equal(data.pvcMapping.rate.version,data.version);
 });
+
+test("PVC flat and shaped backing are distinct, with owner-confirmed provenance",()=>{
+ const film=data.backings.find(x=>x.id==="PVC_FLAT_FILM")!;
+ const plain=data.backings.find(x=>x.id==="PVC_FLAT_PLAIN")!;
+ const shaped=data.backings.find(x=>x.id==="Q589")!;
+ assert.equal(film.rate.cell,"Q584");assert.equal(plain.rate.cell,"Q589");
+ assert.equal(film.rate.decision,"DEC-PRICE-011");assert.equal(plain.rate.decision,"DEC-PRICE-011");
+ assert.equal(shaped.rate.cell,"Q589");assert.equal(shaped.rate.verification,"static_xml");
+ assert.notEqual(plain.label,shaped.label);
+ for(const id of ["pvc-flat-film-min","pvc-flat-plain-area","pvc-shaped"]){
+   const a=calculate(data,refs.find(x=>x.id===id)!.input);
+   assert.equal(a.state,"calculated");
+   const b=a.components.find(c=>c.label.startsWith("Подложка:"));
+   assert.ok(b);assert.equal(b.refs[0].cell,id==="pvc-flat-film-min"?"Q584":"Q589");
+ }
+});

@@ -87,7 +87,23 @@ def export():
         label=labels[0] if len(labels)==1 else ""
         if not label: raise ValueError(f"Missing backing description {row}")
         backs.append({"id":key,"label":label,"rate":item("Прайс",p,key,"RUB/m²",numeric(p[key][0])),"warning":p.get("U"+row,("",None))[0]})
-    data={"version":SHA,"formulaVersion":"Y27/DEC-PRICE-009","product":p["E27"][0],
+    # DEC-PRICE-011: owner-confirmed flat PVC variants reference existing source
+    # rates. Their original source row descriptions do not identify film coverage.
+    # The separate shaped PVC variant retains its original source identity/rate.
+    pvc_variants = [
+        ("PVC_FLAT_FILM", "Плоская подложка из ПВХ с плёнкой", "Q584"),
+        ("PVC_FLAT_PLAIN", "Плоская подложка из ПВХ без плёнки", "Q589"),
+        ("Q589", "Фигурная подложка из ПВХ под световые буквы", "Q589"),
+    ]
+    pvc_warning = ("Для интерьера. Прайс указывает ограничение 90×150 см только для плоской "
+                   "ПВХ-подложки под несветовые буквы; допустимые размеры под световые "
+                   "буквы подтвердить с технологом. Учитывайте хрупкость материала при перевозке.")
+    for key,label,cell in pvc_variants:
+        rate=item("Прайс",p,cell,"RUB/m²",numeric(p[cell][0]))
+        if key.startswith("PVC_FLAT"):
+            rate.update(verification="owner_confirmed_mapping",decision="DEC-PRICE-011")
+        backs.append({"id":key,"label":label,"rate":rate,"warning":pvc_warning})
+    data={"version":SHA,"formulaVersion":"Y27/DEC-PRICE-009+011","product":p["E27"][0],
           "description":[p[r][0] for r in ("E28","E29","E30","E31","J29","E33","H33")],
           "warning":[p[r][0] for r in ("J23","U26","U27")],
           "defaults":defaults,"options":options,"bands":formulas,

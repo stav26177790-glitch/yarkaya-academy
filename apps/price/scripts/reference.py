@@ -29,6 +29,12 @@ cases += [
  {"id":"backing-missing","groups":[[30,1]],"J4":"L4","expected_state":"invalid"},
  {"id":"mount-not-compatible","groups":[[30,1]],"J4":"L6","expected_state":"invalid"},
  {"id":"unpriced-finish","groups":[[30,1]],"E5":"D116","expected_state":"pending"},
+ {"id":"pvc-flat-film-min","groups":[[45,6]],"J4":"L4","backing":["PVC_FLAT_FILM",0.5,0.8]},
+ {"id":"pvc-flat-film-area","groups":[[45,6]],"J4":"L4","backing":["PVC_FLAT_FILM",1.25,1.2]},
+ {"id":"pvc-flat-plain-min","groups":[[45,6]],"J4":"L4","backing":["PVC_FLAT_PLAIN",0.5,0.8]},
+ {"id":"pvc-flat-plain-area","groups":[[45,6]],"J4":"L4","backing":["PVC_FLAT_PLAIN",1.25,1.2]},
+ {"id":"pvc-shaped","groups":[[45,6]],"J4":"L4","backing":["Q589",1.25,1.2]},
+ {"id":"pvc-flat-missing-size","groups":[[45,6]],"J4":"L4","backing":["PVC_FLAT_FILM",1,None],"expected_state":"invalid"},
  {"id":"backing-below-zero","groups":[[30,1]],"J4":"L4","backing":["Q579",1,-1],"expected_state":"invalid"},
 ]
 def fmt(x): return format(x.normalize(),"f") if x else "0"
@@ -66,7 +72,10 @@ def reference(case):
     if "logo" in inp:
         g=inp["logo"];n=D(g["height"]);raw+=get_rate(selectors,n)*n*D(g["count"])*D("1.3")
     if "backing" in inp:
-        g=inp["backing"];raw+=max(D(1),D(g["width"])*D(g["height"]))*val(p,g["id"])
+        g=inp["backing"]
+        # Owner-confirmed film mapping, independent of generated data and TS.
+        cell={"PVC_FLAT_FILM":"Q584","PVC_FLAT_PLAIN":"Q589"}.get(g["id"],g["id"])
+        raw+=max(D(1),D(g["width"])*D(g["height"]))*val(p,cell)
     applied=max(raw,minimum)
     return out|{"state":"calculated","raw":fmt(raw),"adjustment":fmt(applied-raw),"total":str(applied.quantize(D(1),rounding=ROUND_HALF_UP))}
 values=[reference(c) for c in cases]
