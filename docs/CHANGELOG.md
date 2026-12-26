@@ -53,3 +53,7 @@ A01-GATE-01: карта и матрица v1.4 и предложенные гр�
 
 ## 26.12.2026 — 00: приёмка A01, организация этапа A02
 Проверен PR #10 и фактическая структура карты/матрицы/реестра, принято организационное завершение A01 владельцем (A01-GATE-01). Добавлено specs/ACADEMY-METHOD-02.md, обновлены ACADEMY_MANAGEMENT_HANDOFF, PROJECT_STATUS, ROADMAP, DECISIONS и HANDOFF; зафиксированы MGT-A02-01 и очередь MGT-BACKLOG-QUALITY-01. Создана отдельная управляющая ветка от принятого HEAD A01, не изменены PR #9/#10, код и PRICE. Методология и критерии — предложения до Gate A02, PRICE-03 на паузе, слияний нет.
+
+
+## 26.12.2026 — ACADEMY-METHOD-02 (проект Gate A02)
+Добавлены learning/FAST_START_PROGRAM_V1.md, learning/COMPETENCY_LEARNING_TRACE.md, learning/MODULE_STANDARD_V1.md, learning/ASSESSMENT_STANDARD_V1.md, specs/ACADEMY-PILOT-03_BRIEF.md и docs/ACADEMY_METHOD_02_CHECKPOINT.md; обновлены PROJECT_STATUS и HANDOFF. Проекты M01–M05 v1.0: календарь, трассировка C01–19, 30/90, рубрика, узкий паспорт PRD-01a/Y27. Согласование владельца ожидается, DECISIONS не менялся (нет нового принятого решения). A01 и PRICE неизменны, уроки и код не созданы; G15 отдельная очередь, no merge.
