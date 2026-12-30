@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img">
+<title>Условный вид световой буквы сбоку</title><rect width="1200" height="560" rx="24" fill="#f2f6f8"/>
+<g font-family="DejaVu Sans,Arial,sans-serif" fill="#163044">
+<text x="34" y="53" font-size="28" font-weight="bold">Как устроена световая буква</text>
+<rect x="295" y="151" width="420" height="280" rx="5" fill="#e8f2f5" stroke="#91a8b5" stroke-width="3"/>
+<rect x="270" y="152" width="25" height="279" fill="#fff9e4" stroke="#8a9eaa" stroke-width="2"/>
+<rect x="295" y="138" width="420" height="18" fill="#8fa4b4"/>
+<rect x="295" y="427" width="420" height="18" fill="#8fa4b4"/>
+<rect x="715" y="152" width="20" height="279" fill="#c0cdd6" stroke="#8a9eaa" stroke-width="2"/>
+<rect x="822" y="138" width="26" height="307" fill="#a6aaad"/>
+<g fill="#ffe298" stroke="#b58018" stroke-width="2"><rect x="681" y="218" width="34" height="28" rx="5"/><rect x="681" y="278" width="34" height="28" rx="5"/><rect x="681" y="338" width="34" height="28" rx="5"/></g>
+<g fill="none" stroke="#668090" stroke-width="3"><path d="M270 254 H120 V180"/><path d="M470 138 V115 H450"/><path d="M725 152 V113 H750"/><path d="M681 352 H658 V477 H673"/><path d="M848 390 H956"/></g>
+<text x="36" y="147" font-size="26" font-weight="bold">Лицо</text><text x="36" y="177" font-size="21">молочный акрил</text>
+<text x="360" y="81" font-size="26" font-weight="bold">Борт</text><text x="360" y="108" font-size="21">алюминий</text>
+<text x="755" y="81" font-size="26" font-weight="bold">Задник</text><text x="755" y="108" font-size="21">ПВХ</text>
+<text x="684" y="481" font-size="23" font-weight="bold">Светодиоды на заднике</text>
+<text x="963" y="385" font-size="25" font-weight="bold">Стена</text>
+<text x="34" y="532" font-size="19" fill="#4f6575">Схема только для объяснения деталей. Размеры, крепёж и проводка на ней не показаны.</text>
+</g></svg>

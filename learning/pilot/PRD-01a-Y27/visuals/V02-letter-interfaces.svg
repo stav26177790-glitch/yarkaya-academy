@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="590" viewBox="0 0 1000 590" role="img"><title>V02. Видимые поверхности и условия объекта</title><rect width="1000" height="590" rx="18" fill="#f5f7fa"/><g font-family="DejaVu Sans, Arial, sans-serif" fill="#173047"><text x="32" y="44" font-size="26" font-weight="700">Что менеджер должен согласовать</text>
+<text x="32" y="76" font-size="16" fill="#526879">Условные поверхности одной лицевой буквы, не конструктив и не электросхема</text>
+<g transform="translate(40 112)"><rect width="435" height="294" rx="12" fill="#e3eaf0"/>
+<text x="18" y="28" font-size="15" font-weight="700">Условный вид сбоку</text>
+<rect x="128" y="97" width="146" height="102" fill="#f4fafc" stroke="#9bafbd"/>
+<rect x="112" y="97" width="16" height="102" fill="#fffdf2" stroke="#9bafbd"/>
+<rect x="128" y="83" width="146" height="14" fill="#7d91a3" stroke="#657b8d"/>
+<rect x="128" y="199" width="146" height="14" fill="#7d91a3" stroke="#657b8d"/>
+<rect x="274" y="97" width="15" height="102" fill="#c4cfd9" stroke="#9bafbd"/>
+<rect x="335" y="73" width="17" height="158" fill="#adb3b5"/>
+<g fill="#ffe7a4" stroke="#7c6d4b"><circle cx="203" cy="132" r="7"/><circle cx="203" cy="165" r="7"/></g>
+<path d="M122 145H50V100" stroke="#37546b" fill="none" stroke-width="1.8"/><text x="16" y="65" font-size="15" font-weight="700">Лицо</text><text x="16" y="84" font-size="13">акрил</text>
+<path d="M197 87V57H246" stroke="#37546b" fill="none" stroke-width="1.8"/><text x="249" y="52" font-size="15" font-weight="700">Борт</text><text x="249" y="70" font-size="13">алюминий</text>
+<path d="M203 169V246H114" stroke="#37546b" fill="none" stroke-width="1.8"/><text x="24" y="245" font-size="14" font-weight="700">LED</text><text x="24" y="263" font-size="13">внутри</text>
+<path d="M282 151H312V248" stroke="#37546b" fill="none" stroke-width="1.8"/><text x="249" y="269" font-size="14" font-weight="700">Задник ПВХ</text>
+<text x="344" y="64" font-size="13" font-weight="700" text-anchor="middle">стена</text>
+<text x="215" y="288" font-size="11" text-anchor="middle" fill="#526879">Условные элементы без размеров, узлов и схемы подключения</text></g>
+<g transform="translate(498 112)"><rect width="460" height="294" rx="12" fill="#ffffff" stroke="#b7c5d1"/>
+<text x="22" y="31" font-size="18" font-weight="700">Согласовать с клиентом</text>
+<g transform="translate(22 54)"><circle cx="15" cy="10" r="13" fill="#0b766f"/><text x="15" y="15" fill="white" text-anchor="middle" font-size="15">1</text><text x="40" y="8" font-size="17" font-weight="700">Белый свет 4500–5500 К</text><text x="40" y="30" font-size="15">записать выбранное значение</text></g>
+<g transform="translate(22 112)"><circle cx="15" cy="10" r="13" fill="#0b766f"/><text x="15" y="15" fill="white" text-anchor="middle" font-size="15">2</text><text x="40" y="8" font-size="17" font-weight="700">Крепление</text><text x="40" y="30" font-size="15">через задник / держатели</text></g>
+<g transform="translate(22 166)"><circle cx="15" cy="10" r="13" fill="#0b766f"/><text x="15" y="15" fill="white" text-anchor="middle" font-size="15">3</text><text x="40" y="8" font-size="17" font-weight="700">Выводы и скрытие проводов</text><text x="40" y="30" font-size="15">под буквы / канал / подложка</text></g>
+<g transform="translate(22 222)"><circle cx="15" cy="10" r="13" fill="#0b766f"/><text x="15" y="15" fill="white" text-anchor="middle" font-size="15">4</text><text x="40" y="8" font-size="17" font-weight="700">Место БП и расстояние</text><text x="40" y="30" font-size="15">не дальше 3 м по карточке</text></g></g>
+<rect x="40" y="428" width="918" height="112" rx="10" fill="#e7f1ee"/>
+<text x="62" y="455" font-size="18" font-weight="700">БП включён, но место его установки нужно согласовать.</text>
+<text x="62" y="484" font-size="15">Схема не показывает проводку, крепёж, мощность и глубину. Менеджер не проектирует их.</text>
+<text x="62" y="511" font-size="15">При неизвестном основании, неясных выводах или превышении расстояния — запрос специалисту.</text>
+<text x="40" y="567" font-size="14" fill="#526879">Учебная условная схема, редакция 0.3. На экспертизе.</text></g></svg>
